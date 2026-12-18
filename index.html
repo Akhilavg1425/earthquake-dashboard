@@ -602,10 +602,6 @@ canvas {
           <span>Show Plate Boundaries</span>
           <input type="checkbox" id="plates-toggle" checked>
         </div>
-        <div class="layer-toggle">
-          <span>Show Risk Zones</span>
-          <input type="checkbox" id="risk-toggle">
-        </div>
       </div>
     </div>
 
@@ -1261,6 +1257,24 @@ document.getElementById('clusters-btn').addEventListener('click', () => {
   updateVisualization();
 });
 
+// Tectonic plate boundaries (Bird 2003, PB2002 dataset)
+function loadPlates() {
+  fetch('data/plates.geojson')
+    .then(r => r.json())
+    .then(data => {
+      platesLayer = L.geoJSON(data, {
+        style: { color: '#f59e0b', weight: 1.2, opacity: 0.7 },
+        onEachFeature: (f, layer) => layer.bindTooltip('Plate boundary' + (f.properties.Name ? ': ' + f.properties.Name : ''), { sticky: true })
+      });
+      if (document.getElementById('plates-toggle').checked) platesLayer.addTo(map);
+    })
+    .catch(err => console.warn('Plate boundaries not loaded', err));
+}
+document.getElementById('plates-toggle').addEventListener('change', (e) => {
+  if (!platesLayer) return;
+  if (e.target.checked) platesLayer.addTo(map); else map.removeLayer(platesLayer);
+});
+
 document.getElementById('major-toggle').addEventListener('change', (e) => {
   showMajorOnly = e.target.checked;
   updateVisualization();
@@ -1376,6 +1390,7 @@ setTimeout(() => {
 // Initialize on load
 document.addEventListener('DOMContentLoaded', () => {
   initMap();
+  loadPlates();
   loadEarthquakeData();
 });
 </script>
